@@ -1,0 +1,6 @@
+{
+  "name": "JustMelDetail",
+  "description": "Automotive and Equestrian Trailer Detailing in Aiken, SC with 60-second booking, pricing cards, and AI voice assistant",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

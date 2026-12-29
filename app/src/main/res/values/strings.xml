@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">JustMelDetail</string>
+    <string name="audit_menu_title">Profile &amp; Directory Audit</string>
+    <string name="newsletter_engine_title">Customer Newsletter Engine</string>
+    <string name="watermark_standard">JustMelDetail • justmeldetail.com • 803-514-4731</string>
+</resources>

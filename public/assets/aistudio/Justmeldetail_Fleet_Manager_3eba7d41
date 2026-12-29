@@ -1,0 +1,256 @@
+﻿#!/usr/bin/env python3
+"""
+JustMelDetail - Fleet & Equine Pricing & Agreement Management System
+Location: 743 Silver Bluff Rd, Aiken, SC 29803
+Target Accounts: Commercial Automotive Fleets & Equestrian Rigs / Trailer Owners
+"""
+
+import argparse
+from datetime import date
+
+# ==========================================
+# 1. PRICING & SERVICE CARD DATA STRUCTURES
+# ==========================================
+
+PRICING_DATA = {
+   "business_info": {
+       "company_name": "JustMelDetail",
+       "owner": 'Jamel "Mel" Tyler',
+       "address": "743 Silver Bluff Rd, Aiken, SC 29803",
+       "hours": "Mon-Sat, 9:00 AM - 6:00 PM",
+       "service_area": "Aiken, SC 29803 & Surrounding Equestrian Corridors",
+       "contact_email": "jamel@justmeldetail.com",
+       "phone": "(803) 514-4731",
+       "website": "https://justmeldetail.com",
+       "booking_url": "https://justmeldetail-booking.pages.dev",
+   },
+   "automotive_fleet_tiers": [
+       {
+           "tier": "Tier 1: Basic Fleet Wash & Vacuum",
+           "price_range": "$65 - $95 / vehicle / month",
+           "frequency": "Bi-weekly service (2x per month)",
+           "includes": [
+               "Exterior foam wash & streak-free window cleaning",
+               "Wheel, tire, and rim degreasing with tire shine",
+               "Interior cab wipe-down, dash dust, and complete vacuuming",
+               "12-month fixed pricing lock for fleet contract accounts",
+           ],
+       },
+       {
+           "tier": "Tier 2: Full Maintenance Retainer",
+           "price_range": "$120 - $180 / vehicle / month",
+           "frequency": "Bi-weekly wash + Monthly Deep Detail",
+           "includes": [
+               "All Tier 1 basic wash & vacuum features",
+               "Monthly interior steam cleaning & deep sanitization",
+               "Leather seat conditioning & vinyl UV barrier application",
+               "Paint decontamination spray sealant refresh",
+               "Priority off-hours/weekend scheduling to prevent downtime",
+           ],
+       },
+   ],
+   "equestrian_trailer_pricing": [
+       {
+           "service": "Wash & Protect (Linear Foot)",
+           "rate": "$15 - $22 / linear foot",
+           "details": "Hand wash exterior, roof rinse, wheel degreasing, spray sealant protection.",
+       },
+       {
+           "service": "Decontamination & Acid Wash / Polish (Linear Foot)",
+           "rate": "$25 - $35+ / linear foot",
+           "details": "Removal of heavy aluminum oxidation, rust streaks, road tar, and metal brightener finish.",
+       },
+       {
+           "service": "Stall Sanitize & Mat Power-Wash",
+           "rate": "$120 - $200 flat fee / trailer",
+           "details": "Power-washing rubber floor mats, equine stall bio-security disinfectant washdown.",
+       },
+       {
+           "service": "Living Quarters Deep Clean",
+           "rate": "$150 - $350 flat fee",
+           "details": "Interior cabin deep clean, bathroom/kitchenette sanitization, upholstery steam clean.",
+       },
+       {
+           "service": "Show-Ready Monthly Subscription",
+           "rate": "$175 - $325 / month per rig",
+           "details": "1x monthly full exterior wash/sealant refresh of dually truck + horse trailer, wheel detailing, stall wipe-down.",
+       },
+   ],
+}
+
+# ==========================================
+# 2. MASTER MAINTENANCE AGREEMENT TEMPLATE
+# ==========================================
+
+AGREEMENT_TEMPLATE = """================================================================================
+                   MASTER FLEET & EQUINE MAINTENANCE AGREEMENT
+                           Aiken, South Carolina (29803)
+================================================================================
+
+This Master Service Agreement ("Agreement") is entered into by and between:
+
+PROVIDER: JustMelDetail ("Provider")
+         743 Silver Bluff Rd, Aiken, SC 29803 | (803) 514-4731 | jamel@justmeldetail.com
+CLIENT:   {client_name} ("Client")
+FACILITY: {facility_location}
+CONTACT:  {client_contact}
+UNITS:    {unit_count}
+EFFECTIVE DATE: {effective_date}
+
+1. SCOPE OF SERVICES & ON-SITE PRIORITY
+Provider will supply scheduled mobile detailing, wash, and preventive surface maintenance services for Client's designated vehicle fleet and/or equine transport rigs at Client's specified facility or farm location in the Aiken, SC area. Provider commits to priority scheduling, including off-hours/weekend servicing to minimize operational vehicle downtime.
+
+2. TWELVE-MONTH RATE LOCK GUARANTEE
+Provider guarantees that all service rates, per-linear-foot fees, flat rates, and monthly subscription pricing established in the attached Schedule A Service Card shall remain locked and fixed for twelve (12) consecutive months from the Effective Date. No rate increases shall occur during this initial term.
+
+3. PRE-AUTHORIZATION LIMIT ($300.00 THRESHOLD)
+To maintain swift service delivery and eliminate phone tag, Client authorizes Provider to automatically perform standard routine maintenance, sanitization, and protective detailing up to $300.00 per vehicle/unit per service event. Any specialized work, heavy restoration, or additional services exceeding $300.00 require prior digital (text/email) approval from Client's designated contact.
+
+4. CONSOLIDATED INVOICING & PAYMENT TERMS (NET-30)
+Services rendered will be itemized by individual Vehicle Identification Number (VIN) or Trailer Unit Number. Provider will submit one consolidated invoice on the 1st of each calendar month. Client agrees to remit payment within thirty (30) days of invoice date (Net-30). Approved payment methods include ACH, company check, or major credit cards.
+
+5. CANCELLATION & EASY EXIT CLAUSE
+Either party may terminate this Agreement without penalty at any time by providing thirty (30) days' written notice to the other party. Any services rendered prior to the effective cancellation date will be invoiced under standard Net-30 terms.
+
+6. INSURANCE & LIABILITY
+Provider agrees to maintain commercial general liability insurance and garage-keepers liability coverage at all times while performing services on Client property.
+
+================================================================================
+IN WITNESS WHEREOF, the parties hereto execute this Agreement as of the date written above.
+
+CLIENT AUTHORIZED SIGNATURE:                         PROVIDER AUTHORIZED SIGNATURE:
+_______________________________________             _______________________________________
+Name:                                               Name:  Jamel "Mel" Tyler
+Title:                                              Title: Founder, JustMelDetail
+Date:                                               Date:
+================================================================================
+"""
+
+BLANK_CLIENT_FIELDS = {
+   "client_name": "____________________________________________________",
+   "facility_location": "____________________________________________________",
+   "client_contact": "____________________________________________________",
+   "unit_count": "____________________",
+   "effective_date": "________________________",
+}
+
+
+# ==========================================
+# 3. INTERACTIVE, DISPLAY & EXPORT FUNCTIONS
+# ==========================================
+
+
+def prompt_client_details() -> dict[str, str]:
+   """Interactively collects client details to populate the Master Agreement."""
+   print("\n--- INTERACTIVE CLIENT AGREEMENT FILL-IN ---")
+   print("Press Enter on any field to leave a blank signature/fill-in line.\n")
+
+   today_str = date.today().strftime("%B %d, %Y")
+   client_name = input("Client / Business / Barn Name: ").strip()
+   facility = input("Service Facility / Farm Address: ").strip()
+   contact = input("Designated Contact (Name & Phone/Email): ").strip()
+   units = input("Estimated Fleet / Rig Unit Count: ").strip()
+   eff_date = input(f"Effective Date [{today_str}]: ").strip()
+
+   return {
+       "client_name": client_name or BLANK_CLIENT_FIELDS["client_name"],
+       "facility_location": facility or BLANK_CLIENT_FIELDS["facility_location"],
+       "client_contact": contact or BLANK_CLIENT_FIELDS["client_contact"],
+       "unit_count": units or BLANK_CLIENT_FIELDS["unit_count"],
+       "effective_date": eff_date or today_str,
+   }
+
+
+def render_agreement(client_fields: dict[str, str] | None = None) -> str:
+   """Formats the Master Agreement with either interactive or blank fields."""
+   fields = client_fields if client_fields is not None else BLANK_CLIENT_FIELDS
+   return AGREEMENT_TEMPLATE.format(**fields)
+
+
+def display_service_card() -> None:
+   """Prints a clean, formatted Service Card to the console."""
+   info = PRICING_DATA["business_info"]
+   print("=" * 80)
+   print(f"SERVICE CARD & RATE SCHEDULE - {info['company_name'].upper()}")
+   print(f"Address:      {info['address']}")
+   print(f"Service Area: {info['service_area']}")
+   print(f"Hours:        {info['hours']}")
+   print(f"Contact:      {info['phone']} | {info['contact_email']} | {info['website']}")
+   print("=" * 80)
+   print("\n--- COMMERCIAL AUTOMOTIVE FLEET SUBSCRIPTIONS ---")
+   for tier in PRICING_DATA["automotive_fleet_tiers"]:
+       print(f"\n[ {tier['tier']} ]")
+       print(f"  Pricing:   {tier['price_range']}")
+       print(f"  Cadence:   {tier['frequency']}")
+       print("  Includes:")
+       for item in tier["includes"]:
+           print(f"   - {item}")
+
+   print("\n\n--- EQUESTRIAN TRAILER & HEAVY RIG SERVICES ---")
+   for item in PRICING_DATA["equestrian_trailer_pricing"]:
+       print(f"\n- {item['service']}")
+       print(f"  Rate:    {item['rate']}")
+       print(f"  Details: {item['details']}")
+   print("\n" + "=" * 80)
+
+
+def display_agreement(client_fields: dict[str, str] | None = None) -> None:
+   """Prints the 1-Page Master Agreement."""
+   print(render_agreement(client_fields))
+
+
+def export_files(client_fields: dict[str, str] | None = None) -> None:
+   """Saves the Service Card and Agreement as UTF-8 plain text files."""
+   info = PRICING_DATA["business_info"]
+   card_path = "JustMelDetail_Service_Card_Pricing.txt"
+   agreement_path = "JustMelDetail_Master_Fleet_Agreement.txt"
+
+   with open(card_path, "w", encoding="utf-8") as f:
+       f.write(f"SERVICE CARD & RATE SCHEDULE - {info['company_name']}\n")
+       f.write(f"Address: {info['address']}\n")
+       f.write(f"Service Area: {info['service_area']}\n")
+       f.write(f"Hours: {info['hours']}\n")
+       f.write(f"Phone: {info['phone']} | Email: {info['contact_email']}\n")
+       f.write(f"Website: {info['website']} | Book: {info['booking_url']}\n\n")
+       f.write("AUTOMOTIVE FLEET TIERS:\n")
+       for tier in PRICING_DATA["automotive_fleet_tiers"]:
+           f.write(f"\n{tier['tier']} - {tier['price_range']}\n")
+           f.write(f"Cadence: {tier['frequency']}\n")
+           for inc in tier["includes"]:
+               f.write(f"  * {inc}\n")
+       f.write("\nEQUESTRIAN TRAILER PRICING:\n")
+       for eq in PRICING_DATA["equestrian_trailer_pricing"]:
+           f.write(f"\n* {eq['service']}: {eq['rate']}\n  {eq['details']}\n")
+
+   with open(agreement_path, "w", encoding="utf-8") as f:
+       f.write(render_agreement(client_fields))
+
+   print(f"\n[SUCCESS] Exported '{card_path}' and '{agreement_path}'.")
+
+
+def main() -> None:
+   parser = argparse.ArgumentParser(
+       description="JustMelDetail Fleet & Equine Pricing & Agreement Manager"
+   )
+   parser.add_argument(
+       "--interactive",
+       action="store_true",
+       help="Prompt for client details to populate the Master Agreement",
+   )
+   parser.add_argument(
+       "--export",
+       action="store_true",
+       help="Export UTF-8 text files for the Service Card and Agreement",
+   )
+   args = parser.parse_args()
+
+   client_fields = prompt_client_details() if args.interactive else None
+   display_service_card()
+   display_agreement(client_fields)
+
+   if args.export:
+       export_files(client_fields)
+
+
+if __name__ == "__main__":
+   main()
